@@ -1,0 +1,1778 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ф. И. Тютчев: поэзия бездны и «чистое искусство»</title>
+
+    <!-- Подключение литературной и каллиграфической типографики из Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bona+Nova+SC:ital,wght@0,400;0,700;1,400&family=Great+Vibes&family=Marck+Script&family=Spectral:ital,wght@0,300;0,400;0,500;1,300;1,400&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Alex+Brush&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Подключение GSAP через CDN для плавной инерции и нелинейной интерполяции -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+
+    <style>
+      /* ==========================================================================
+           1. ПЕРЕМЕННЫЕ И БАЗОВАЯ ПАЛИТРА («Тёмный графит и уютный карандаш»)
+           ========================================================================== */
+      :root {
+        --bg-deep: #0d0f13; /* Глубокий угольный фон */
+        --bg-paper: #14171f; /* Тёплый оттенок старой бумаги в тени */
+        --text-chalk: #ede8de; /* Тёплый молочно-меловой основной текст */
+        --text-muted: #b5afa3; /* Приглушённый графитовый текст */
+        --accent-gold: #c7ae87; /* Мягкий графитово-золотистый акцент */
+        --accent-line: rgba(199, 174, 135, 0.35);
+
+        /* Литературная и каллиграфическая типографика */
+        --font-display: "Bona Nova SC", Georgia, serif;
+        --font-script: "Great Vibes", "Marck Script", cursive;
+        --font-serif: "Spectral", Georgia, serif;
+      }
+
+      /* ==========================================================================
+           2. СБРОС СТИЛЕЙ И НАСТРОЙКА ЭКРАНА 16:9 ДЛЯ ПРОЕКТОРА
+           ========================================================================== */
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background-color: var(--bg-deep);
+        color: var(--text-chalk);
+        font-family: var(--font-serif);
+        -webkit-font-smoothing: antialiased;
+        user-select: none;
+      }
+
+      /* ==========================================================================
+           3. АТМОСФЕРНЫЙ ФОН: ТЕКСТУРА БУМАГИ, ТУМАН И ЖИВОЙ КАРАНДАШНЫЙ ХОЛСТ
+           ========================================================================== */
+      .ambient-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        background: radial-gradient(
+          circle at 50% 45%,
+          #171b24 0%,
+          #0d0f13 72%,
+          #07080b 100%
+        );
+        pointer-events: none;
+      }
+
+      /* Едва уловимый дышащий туман на низкой прозрачности (0.04 - 0.12) */
+      .ambient-mist {
+        position: fixed;
+        inset: -15%;
+        z-index: 1;
+        background:
+          radial-gradient(
+            ellipse at 28% 42%,
+            rgba(199, 174, 135, 0.08) 0%,
+            transparent 55%
+          ),
+          radial-gradient(
+            ellipse at 74% 62%,
+            rgba(237, 232, 222, 0.05) 0%,
+            transparent 60%
+          );
+        filter: blur(48px);
+        opacity: 0.72;
+        animation: mistDrift 20s ease-in-out infinite alternate;
+        pointer-events: none;
+      }
+
+      @keyframes mistDrift {
+        0% {
+          transform: translate3d(-2%, -1%, 0) scale(1);
+          opacity: 0.52;
+        }
+        100% {
+          transform: translate3d(2%, 2%, 0) scale(1.06);
+          opacity: 0.92;
+        }
+      }
+
+      /* Текстура старой зернистой бумаги через SVG-фильтр */
+      .paper-grain {
+        position: fixed;
+        inset: 0;
+        z-index: 2;
+        opacity: 0.06;
+        pointer-events: none;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 250 250' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+      }
+
+      /* Canvas для живой дрейфующей графитовой штриховки */
+      #pencil-canvas {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 3;
+        pointer-events: none;
+      }
+
+      /* Глубокая виньетка по краям экрана проектора */
+      .vignette {
+        position: fixed;
+        inset: 0;
+        z-index: 4;
+        background: radial-gradient(
+          circle at center,
+          transparent 54%,
+          rgba(5, 6, 9, 0.72) 100%
+        );
+        pointer-events: none;
+      }
+
+      /* ==========================================================================
+           4. 3D-ТУННЕЛЬ ПО ОСИ Z (СЦЕНА И НЕЗАВИСИМЫЕ 3D-СЛОИ)
+           ========================================================================== */
+      .viewport-3d {
+        position: fixed;
+        inset: 0;
+        z-index: 10;
+        perspective: 1100px;
+        perspective-origin: 50% 50%;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .camera-rig {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        transform-style: preserve-3d;
+        will-change: transform;
+      }
+
+      /* Базовый класс для каждого независимого 3D-слоя в пространстве (Титул, Фото, Текст) */
+      .z-layer {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform-style: preserve-3d;
+        backface-visibility: hidden;
+        will-change: transform, opacity, filter;
+        pointer-events: none;
+        visibility: hidden;
+        opacity: 0;
+      }
+
+      .z-layer.is-readable {
+        pointer-events: auto;
+      }
+
+      /* Широкое горизонтальное разнесение фото и текста в шахматном порядке,
+           чтобы передний слой фотографии не перекрывал находящийся глубже текст */
+      .z-layer--left {
+        width: min(41vw, 640px);
+      }
+
+      .z-layer--right {
+        width: min(43vw, 680px);
+      }
+
+      .z-layer--title {
+        width: min(90vw, 1460px);
+        height: min(84vh, 840px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      /* ==========================================================================
+           5. РУКОТВОРНЫЕ КАРАНДАШНЫЕ ДЕТАЛИ СКЕЧБУКА
+           ========================================================================== */
+      .sketch-corner {
+        position: absolute;
+        width: 36px;
+        height: 36px;
+        pointer-events: none;
+        opacity: 0.48;
+      }
+      .sketch-corner--tl {
+        top: 0;
+        left: 0;
+      }
+      .sketch-corner--tr {
+        top: 0;
+        right: 0;
+        transform: scaleX(-1);
+      }
+      .sketch-corner--bl {
+        bottom: 0;
+        left: 0;
+        transform: scaleY(-1);
+      }
+      .sketch-corner--br {
+        bottom: 0;
+        right: 0;
+        transform: scale(-1);
+      }
+
+      /* Рамка для иллюстрации с эффектом живого карандашного контура */
+      .sketch-frame-wrapper {
+        position: relative;
+        width: 100%;
+        height: min(64vh, 560px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      /* Двойной смещённый контур вокруг фото/плейсхолдера */
+      .sketch-frame {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        background: rgba(18, 21, 29, 0.86);
+        border: 1px solid rgba(199, 174, 135, 0.45);
+        border-radius: 3px;
+        padding: 14px;
+        box-shadow:
+          0 24px 60px rgba(0, 0, 0, 0.65),
+          inset 0 0 36px rgba(0, 0, 0, 0.45);
+      }
+
+      /* Вторая «живая» линия карандаша с лёгким наклоном и SVG-искажением */
+      .sketch-frame::before {
+        content: "";
+        position: absolute;
+        inset: -6px 5px 5px -6px;
+        border: 1px solid rgba(237, 232, 222, 0.25);
+        border-radius: 2px;
+        transform: rotate(-0.7deg);
+        filter: url(#pencil-wobble);
+        pointer-events: none;
+      }
+
+      /* Третий тонкий штрих по диагонали угла */
+      .sketch-frame::after {
+        content: "";
+        position: absolute;
+        inset: 5px -6px -6px 5px;
+        border: 1px dashed rgba(199, 174, 135, 0.22);
+        transform: rotate(0.5deg);
+        pointer-events: none;
+      }
+
+      /* Внутренний контейнер для будущего <img> или плейсхолдера */
+      .sketch-media-box {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background:
+          repeating-linear-gradient(
+            -45deg,
+            rgba(237, 232, 222, 0.025) 0px,
+            rgba(237, 232, 222, 0.025) 1px,
+            transparent 1px,
+            transparent 11px
+          ),
+          linear-gradient(145deg, #161922 0%, #0e1016 100%);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 2rem;
+      }
+
+      /* Если пользователь вставит <img> внутрь .sketch-media-box, он идеально ляжет */
+      .sketch-media-box img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        filter: contrast(1.04) sepia(0.12);
+      }
+
+      .placeholder-art {
+        width: 100%;
+        max-width: 220px;
+        height: auto;
+        margin-bottom: 1.2rem;
+        opacity: 0.74;
+      }
+
+      .placeholder-caption {
+        font-family: var(--font-script);
+        font-size: clamp(1.4rem, 1.85vw, 1.9rem);
+        color: var(--accent-gold);
+        letter-spacing: 0.02em;
+        line-height: 1.35;
+        max-width: 86%;
+      }
+
+      .placeholder-ratio {
+        margin-top: 0.55rem;
+        font-family: var(--font-display);
+        font-size: 0.75rem;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: rgba(237, 232, 222, 0.36);
+      }
+
+      /* ==========================================================================
+           6. СЛАЙД 1: ТИТУЛЬНЫЙ (ПОРТРЕТ В ГЛУБИНЕ, ЗАГОЛОВОК ПО ЦЕНТРУ)
+           ========================================================================== */
+      .title-layout {
+        position: relative;
+        width: 80%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: normal;
+        justify-content: center;
+        text-align: center;
+        z-index: 2;
+        transform-style: preserve-3d;
+      }
+
+      .title-portrait-bg {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate3d(-20%, -37%, -140px);
+        width: min(56vh, 580px);
+        height: min(68vh, 680px);
+        z-index: 1;
+        opacity: 0.4;
+        pointer-events: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .title-portrait-bg img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        filter: grayscale(1) contrast(1.25);
+        mask-image: radial-gradient(
+          ellipse at center,
+          black 45%,
+          transparent 78%
+        );
+        -webkit-mask-image: radial-gradient(
+          ellipse at center,
+          black 45%,
+          transparent 78%
+        );
+      }
+
+      .title-kicker {
+        font-family: var(--font-script);
+        font-size: clamp(1.85rem, 2.5vw, 2.55rem);
+        color: var(--accent-gold);
+        letter-spacing: 0.03em;
+        margin-bottom: 0.8rem;
+        transform: translateZ(35px);
+      }
+
+      .main-title {
+        font-family: var(--font-display);
+        font-weight: 400;
+        font-size: clamp(2.45rem, 4.7vw, 4.65rem);
+        line-height: 1.12;
+        color: var(--text-chalk);
+        max-width: 19ch;
+        letter-spacing: 0.02em;
+        transform: translateZ(70px);
+      }
+
+      .hand-underline {
+        width: clamp(220px, 28vw, 380px);
+        height: 18px;
+        margin: 1.25rem auto 1.4rem;
+        display: block;
+        transform: translateZ(45px);
+      }
+
+      .main-subtitle {
+        font-family: var(--font-script);
+        font-weight: 400;
+        font-size: clamp(1.95rem, 3vw, 2.95rem);
+        color: var(--accent-gold);
+        line-height: 1.25;
+        margin-bottom: 2.75rem;
+        transform: translateZ(35px);
+      }
+
+      .authors-block {
+        display: inline-flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.45rem;
+        padding: 0.8rem 2.4rem;
+        border-top: 1px solid rgba(199, 174, 135, 0.25);
+        border-bottom: 1px solid rgba(199, 174, 135, 0.25);
+        transform: translateZ(-20px);
+      }
+
+      .authors-text {
+        font-family: var(--font-serif);
+        font-style: italic;
+        font-size: clamp(1.05rem, 1.3vw, 1.3rem);
+        font-weight: 400;
+        letter-spacing: 0.05em;
+        color: var(--text-muted);
+      }
+
+      /* ==========================================================================
+           7. ЛИТЕРАТУРНАЯ ТИПОГРАФИКА И ОФОРМЛЕНИЕ ТЕКСТОВЫХ СЛОЁВ (СЛАЙДЫ 2–9)
+           ========================================================================== */
+      .text-card-panel {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 1.3rem;
+        padding: 1.5rem 0;
+      }
+
+      .slide-num-tag {
+        font-family: var(--font-script);
+        font-size: clamp(1.6rem, 2.1vw, 2.15rem);
+        color: var(--accent-gold);
+        letter-spacing: 0.02em;
+        display: flex;
+        align-items: center;
+        gap: 0.85rem;
+      }
+
+      .slide-num-tag::after {
+        content: "";
+        display: inline-block;
+        width: 56px;
+        height: 1px;
+        background: linear-gradient(90deg, var(--accent-gold), transparent);
+      }
+
+      .slide-heading {
+        font-family: var(--font-display);
+        font-weight: 400;
+        font-size: clamp(1.95rem, 2.95vw, 2.9rem);
+        line-height: 1.15;
+        color: var(--text-chalk);
+        letter-spacing: 0.015em;
+      }
+
+      .heading-flourish {
+        width: 145px;
+        height: 10px;
+        margin-top: -0.45rem;
+        margin-bottom: 0.15rem;
+        opacity: 0.78;
+      }
+
+      .body-text {
+        font-family: var(--font-serif);
+        font-weight: 300;
+        font-size: clamp(1.06rem, 1.32vw, 1.32rem);
+        line-height: 1.66;
+        color: var(--text-chalk);
+      }
+
+      .body-text strong,
+      .accent-label {
+        font-family: var(--font-display);
+        font-weight: 700;
+        font-size: 0.94em;
+        letter-spacing: 0.03em;
+        color: var(--accent-gold);
+      }
+
+      .literary-list {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+      }
+
+      .literary-list li {
+        font-family: var(--font-serif);
+        font-weight: 300;
+        font-size: clamp(1.04rem, 1.28vw, 1.28rem);
+        line-height: 1.6;
+        color: var(--text-chalk);
+      }
+
+      .literary-list li strong {
+        font-family: var(--font-display);
+        font-weight: 700;
+        font-size: 0.94em;
+        letter-spacing: 0.03em;
+        color: var(--accent-gold);
+      }
+
+      .note-callout {
+        position: relative;
+        padding: 1.05rem 1.35rem;
+        border-left: 1.5px solid var(--accent-gold);
+        background: linear-gradient(
+          90deg,
+          rgba(199, 174, 135, 0.07) 0%,
+          transparent 100%
+        );
+      }
+
+      .note-callout p {
+        font-family: var(--font-serif);
+        font-weight: 300;
+        font-size: clamp(1.02rem, 1.25vw, 1.24rem);
+        line-height: 1.62;
+        color: var(--text-chalk);
+      }
+
+      .poem-quote {
+        position: relative;
+        padding: 1.1rem 1.5rem;
+        margin: 0.2rem 0;
+        border-top: 1px solid rgba(199, 174, 135, 0.28);
+        border-bottom: 1px solid rgba(199, 174, 135, 0.28);
+      }
+
+      .poem-quote p {
+        font-family: var(--font-display);
+        font-style: italic;
+        font-weight: 400;
+        font-size: clamp(1.18rem, 1.62vw, 1.62rem);
+        line-height: 1.46;
+        letter-spacing: 0.02em;
+        color: var(--accent-gold);
+      }
+
+      .discussion-list {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 1.35rem;
+      }
+
+      .discussion-item {
+        display: grid;
+        grid-template-columns: 2.2rem 1fr;
+        gap: 0.7rem;
+        align-items: baseline;
+      }
+
+      .discussion-num {
+        font-family: var(--font-script);
+        font-size: 2.15rem;
+        color: var(--accent-gold);
+        line-height: 1;
+      }
+
+      .discussion-q {
+        font-family: var(--font-serif);
+        font-weight: 300;
+        font-size: clamp(1.06rem, 1.3vw, 1.3rem);
+        line-height: 1.62;
+        color: var(--text-chalk);
+      }
+
+      /* ==========================================================================
+           8. ЕЛЕ ЗАМЕТНЫЙ ИНДИКАТОР ПРОГРЕССА ВНИЗУ ЭКРАНА
+           ========================================================================== */
+      .progress-hud {
+        position: fixed;
+        bottom: 22px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 30;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        opacity: 0.54;
+        transition: opacity 0.4s ease;
+        pointer-events: none;
+      }
+
+      .progress-counter {
+        font-family: var(--font-display);
+        font-size: 0.95rem;
+        letter-spacing: 0.16em;
+        color: var(--accent-gold);
+        white-space: nowrap;
+      }
+
+      .progress-track {
+        position: relative;
+        width: 150px;
+        height: 2px;
+        background: rgba(237, 232, 222, 0.14);
+        border-radius: 2px;
+        overflow: hidden;
+      }
+
+      .progress-fill {
+        position: absolute;
+        top: 0;
+        left: 0;
+        height: 100%;
+        width: 11.11%;
+        background: var(--accent-gold);
+        box-shadow: 0 0 6px rgba(199, 174, 135, 0.45);
+      }
+
+      /* =========================== */
+
+      .outro-wrapper {
+        display: flex;
+        justify-content: space-around;
+        align-items: flex-end;
+        gap: 32px;
+        width: 100%;
+      }
+
+      .outro-meta {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        max-width: 68%;
+      }
+
+      .outro-label {
+        font-size: 12px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: rgba(237, 232, 222, 0.55);
+        margin-bottom: 8px;
+      }
+
+      .outro-sources {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .outro-sources a {
+        color: #ede8de;
+        text-decoration: none;
+        font-size: 14px;
+        border-bottom: 1px dashed rgba(199, 174, 135, 0.45);
+        padding-bottom: 2px;
+        transition:
+          color 0.2s ease,
+          border-color 0.2s ease;
+      }
+
+      .outro-sources a:hover {
+        color: #c7ae87;
+        border-bottom-color: #c7ae87;
+      }
+
+      .outro-tools {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .tool-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 5px 10px;
+        font-size: 13px;
+        color: #ede8de;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px dashed rgba(199, 174, 135, 0.35);
+        border-radius: 4px;
+      }
+
+      .icon-slot {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 16px;
+        height: 16px;
+        /* Под карандашный стиль приглушаем яркие логотипы */
+        filter: grayscale(40%) contrast(105%);
+      }
+
+      .icon-slot svg,
+      .icon-slot img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        display: block;
+      }
+
+      .autor-p {
+        color: #a67c00;
+        font-size: 25px;
+        font-family: "Alex Brush", cursive;
+        font-weight: 400;
+        font-style: normal;
+        line-height: 1.25;
+        text-align: right;
+      }
+
+      .autor-p p {
+        margin: 0;
+      }
+
+      .media-frame {
+        overflow: hidden;
+        border: 1px dashed rgba(199, 174, 135, 0.45);
+        border-radius: 4px;
+      }
+
+      .pen-video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- ======================================================================
+         НЕВИДИМЫЕ SVG-ФИЛЬТРЫ ДЛЯ ЭФФЕКТА РУКОТВОРНОЙ КАРАНДАШНОЙ ЛИНИИ
+         ====================================================================== -->
+    <svg
+      width="0"
+      height="0"
+      style="position: absolute; pointer-events: none"
+      aria-hidden="true"
+    >
+      <defs>
+        <!-- Фильтр лёгкого дрожания графитового грифеля на бумаге -->
+        <filter id="pencil-wobble" x="-5%" y="-5%" width="110%" height="110%">
+          <feTurbulence
+            type="fractalNoise"
+            baseFrequency="0.035"
+            numOctaves="3"
+            result="noise"
+            seed="7"
+          />
+          <feDisplacementMap
+            in="SourceGraphic"
+            in2="noise"
+            scale="2.2"
+            xChannelSelector="R"
+            yChannelSelector="G"
+          />
+        </filter>
+      </defs>
+    </svg>
+
+    <!-- ======================================================================
+         ФОНОВЫЕ СЛОИ: УГОЛЬНЫЙ ГРАДИЕНТ, ТУМАН, БУМАГА И ЖИВАЯ ШТРИХОВКА
+         ====================================================================== -->
+    <div class="ambient-backdrop"></div>
+    <div class="ambient-mist"></div>
+    <div class="paper-grain"></div>
+    <canvas id="pencil-canvas"></canvas>
+    <div class="vignette"></div>
+
+    <!-- ======================================================================
+         3D-СЦЕНА: КАЖДЫЙ ЭЛЕМЕНТ (ТИТУЛ, ФОТО, ТЕКСТ) — ОТДЕЛЬНЫЙ СЛОЙ ПО ОСИ Z
+         На слайдах 2–9 фото и текст разнесены по глубине на 550px:
+         сначала из тьмы на свет выплывает фото и уходит мимо камеры, следом — текст.
+         ====================================================================== -->
+    <main class="viewport-3d" id="viewport">
+      <div class="camera-rig" id="cameraRig">
+        <!-- ==============================================================
+                 СЛАЙД 1. ТИТУЛЬНЫЙ (Z = 0)
+                 ============================================================== -->
+        <div
+          class="z-layer z-layer--title"
+          data-slide-index="0"
+          data-role="title"
+          data-side="center"
+          data-z="0"
+        >
+          <!-- Угловые метки скетчбука -->
+          <svg
+            class="sketch-corner sketch-corner--tl"
+            viewBox="0 0 40 40"
+            fill="none"
+          >
+            <path
+              d="M2 38 L2 4 L38 2"
+              stroke="#c7ae87"
+              stroke-width="1"
+              stroke-linecap="round"
+            />
+            <path
+              d="M6 30 L6 8 L30 7"
+              stroke="#ede8de"
+              stroke-width="0.6"
+              stroke-opacity="0.4"
+            />
+          </svg>
+          <svg
+            class="sketch-corner sketch-corner--tr"
+            viewBox="0 0 40 40"
+            fill="none"
+          >
+            <path
+              d="M2 38 L2 4 L38 2"
+              stroke="#c7ae87"
+              stroke-width="1"
+              stroke-linecap="round"
+            />
+          </svg>
+          <svg
+            class="sketch-corner sketch-corner--bl"
+            viewBox="0 0 40 40"
+            fill="none"
+          >
+            <path
+              d="M2 38 L2 4 L38 2"
+              stroke="#c7ae87"
+              stroke-width="1"
+              stroke-linecap="round"
+            />
+          </svg>
+          <svg
+            class="sketch-corner sketch-corner--br"
+            viewBox="0 0 40 40"
+            fill="none"
+          >
+            <path
+              d="M2 38 L2 4 L38 2"
+              stroke="#c7ae87"
+              stroke-width="1"
+              stroke-linecap="round"
+            />
+            <path
+              d="M6 30 L6 8 L30 7"
+              stroke="#ede8de"
+              stroke-width="0.6"
+              stroke-opacity="0.4"
+            />
+          </svg>
+
+          <!-- Фоновый полупрозрачный портрет поэта -->
+          <div class="title-portrait-bg">
+            <!-- СЮДА ВСТАВИТЬ ФОТО: Графический или карандашный портрет Ф. И. Тютчева на тёмном/прозрачном фоне (например, портрет работы С. Ф. Александровского в ч/б обработке), рекомендуемые пропорции 3:4 -->
+            <img src="./images/tut.jpg" alt="" width="100%" />
+            <!-- <svg viewBox="0 0 300 380" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:100%; height:100%; filter: url(#pencil-wobble);">
+                        <ellipse cx="150" cy="190" rx="125" ry="165" stroke="#c7ae87" stroke-width="0.8" stroke-dasharray="4 6"/>
+                        <path d="M108 145 C92 125, 96 82, 132 72 C152 66, 178 68, 194 86 C210 104, 208 134, 194 152" stroke="#ede8de" stroke-width="1.3" stroke-linecap="round"/>
+                        <path d="M114 148 C112 184, 126 218, 150 222 C174 218, 188 184, 186 148" stroke="#ede8de" stroke-width="1.2"/>
+                        <circle cx="134" cy="154" r="14" stroke="#c7ae87" stroke-width="1.3"/>
+                        <circle cx="168" cy="154" r="14" stroke="#c7ae87" stroke-width="1.3"/>
+                        <line x1="148" y1="153" x2="154" y2="153" stroke="#c7ae87" stroke-width="1.3"/>
+                        <path d="M72 325 C84 268, 114 246, 150 246 C186 246, 216 268, 228 325" stroke="#ede8de" stroke-width="1.2"/>
+                        <path d="M132 222 L150 256 L168 222" stroke="#c7ae87" stroke-width="1"/>
+                    </svg> -->
+          </div>
+
+          <div class="title-layout">
+            <span class="title-kicker">Литературный этюд</span>
+            <h1 class="main-title">
+              Ф. И. Тютчев: поэзия бездны и «чистое искусство»
+            </h1>
+
+            <svg
+              class="hand-underline"
+              viewBox="0 0 360 18"
+              fill="none"
+              style="filter: url(#pencil-wobble)"
+            >
+              <path
+                d="M8 11 C95 4, 245 14, 352 7"
+                stroke="#c7ae87"
+                stroke-width="1.4"
+                stroke-linecap="round"
+              />
+              <path
+                d="M54 15 C140 11, 230 16, 305 12"
+                stroke="#ede8de"
+                stroke-width="0.6"
+                stroke-opacity="0.45"
+                stroke-linecap="round"
+              />
+            </svg>
+
+            <p class="main-subtitle">Жизнь, мировоззрение и философия поэта</p>
+          </div>
+        </div>
+
+        <!-- ==============================================================
+                 <!-- ==============================================================
+                 СЛАЙД 2. ВВЕДЕНИЕ: ЭПОХА И НАПРАВЛЕНИЕ (ЧЁТНЫЙ: ФОТО СЛЕВА, ТЕКСТ СПРАВА)
+                 ============================================================== -->
+        <div
+          class="z-layer z-layer--left"
+          data-slide-index="1"
+          data-role="media"
+          data-side="left"
+          data-z="1550"
+        >
+          <div class="sketch-frame-wrapper">
+            <div class="sketch-frame">
+              <div class="sketch-media-box">
+                <img src="./images/old-piter.jpeg" alt="" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="z-layer z-layer--right"
+          data-slide-index="1"
+          data-role="text"
+          data-side="right"
+          data-z="2100"
+        >
+          <div class="text-card-panel">
+            <span class="slide-num-tag">I · Эпоха и направление</span>
+            <h2 class="slide-heading">Дипломат и «чистое искусство»</h2>
+            <svg class="heading-flourish" viewBox="0 0 140 10" fill="none">
+              <path
+                d="M2 6 C45 2, 95 8, 138 4"
+                stroke="#c7ae87"
+                stroke-width="1.2"
+                stroke-linecap="round"
+              />
+            </svg>
+
+            <p class="body-text">
+              22 года в Европе на дипломатической службе — взгляд на Россию и
+              XIX век со стороны мыслителя, а не политика.
+            </p>
+
+            <div class="note-callout">
+              <p>
+                <span class="accent-label">«Чистое искусство»:</span> поэзия
+                ради красоты и тайны души, а не ради сиюминутной пользы или
+                пропаганды.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==============================================================
+                 СЛАЙД 3. ОСНОВНЫЕ ПОНЯТИЯ (НЕЧЁТНЫЙ: ТЕКСТ СЛЕВА, ФОТО СПРАВА)
+                 ============================================================== -->
+        <div
+          class="z-layer z-layer--right"
+          data-slide-index="2"
+          data-role="media"
+          data-side="right"
+          data-z="3250"
+        >
+          <div class="sketch-frame-wrapper">
+            <div class="sketch-frame">
+              <div class="sketch-media-box">
+                <img src="./images/book-tut.jpeg" alt="" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="z-layer z-layer--left"
+          data-slide-index="2"
+          data-role="text"
+          data-side="left"
+          data-z="3800"
+        >
+          <div class="text-card-panel">
+            <span class="slide-num-tag">II · Мировоззрение</span>
+            <h2 class="slide-heading">Космос и Хаос</h2>
+            <svg class="heading-flourish" viewBox="0 0 140 10" fill="none">
+              <path
+                d="M2 5 C50 9, 95 2, 138 6"
+                stroke="#c7ae87"
+                stroke-width="1.2"
+                stroke-linecap="round"
+              />
+            </svg>
+
+            <ul class="literary-list">
+              <li>
+                — <strong>День:</strong> свет, порядок и иллюзия контроля.
+              </li>
+              <li>
+                — <strong>Ночь:</strong> хаос, бездна и стихия («Покров
+                отдернут...»).
+              </li>
+              <li>
+                — <strong>Человек:</strong> хрупкий «мыслящий тростник» на грани
+                миров.
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- ==============================================================
+                 СЛАЙД 4. АНАЛИЗ ПЕРВОГО СТИХОТВОРЕНИЯ (ЧЁТНЫЙ: ФОТО СЛЕВА, ТЕКСТ СПРАВА)
+                 ============================================================== -->
+        <div
+          class="z-layer z-layer--left"
+          data-slide-index="3"
+          data-role="media"
+          data-side="left"
+          data-z="4950"
+        >
+          <div class="sketch-frame-wrapper">
+            <div class="sketch-frame">
+              <div class="sketch-media-box">
+                <div class="media-frame">
+                  <video
+                    class="pen-video"
+                    src="book-tut.mp4"
+                    autoplay
+                    loop
+                    muted
+                    playsinline
+                    preload="metadata"
+                  ></video>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="z-layer z-layer--right"
+          data-slide-index="3"
+          data-role="text"
+          data-side="right"
+          data-z="5500"
+        >
+          <div class="text-card-panel">
+            <span class="slide-num-tag">III · Анализ лирики</span>
+            <h2 class="slide-heading">«Silentium!», 1830</h2>
+            <svg class="heading-flourish" viewBox="0 0 140 10" fill="none">
+              <path
+                d="M2 6 C45 2, 95 8, 138 4"
+                stroke="#c7ae87"
+                stroke-width="1.2"
+                stroke-linecap="round"
+              />
+            </svg>
+
+            <blockquote class="poem-quote">
+              <p>«Мысль изреченная есть ложь».</p>
+            </blockquote>
+
+            <p class="body-text">
+              Слово беднее чувства: «взрыть душевную глубь» и «перелить»
+              переживание в речь значит исказить его. Подлинное — в молчании.
+            </p>
+          </div>
+        </div>
+
+        <!-- ==============================================================
+                 СЛАЙД 5. АНАЛИЗ ВТОРОГО СТИХОТВОРЕНИЯ (НЕЧЁТНЫЙ: ТЕКСТ СЛЕВА, ФОТО СПРАВА)
+                 ============================================================== -->
+        <div
+          class="z-layer z-layer--right"
+          data-slide-index="4"
+          data-role="media"
+          data-side="right"
+          data-z="6650"
+        >
+          <div class="sketch-frame-wrapper">
+            <div class="sketch-frame">
+              <div class="sketch-media-box">
+                <img src="./images/freedom.jpeg" alt="" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="z-layer z-layer--left"
+          data-slide-index="4"
+          data-role="text"
+          data-side="left"
+          data-z="7200"
+        >
+          <div class="text-card-panel">
+            <span class="slide-num-tag">IV · Философия природы</span>
+            <h2 class="slide-heading">
+              «Не то, что мните вы, природа...», 1836
+            </h2>
+            <svg class="heading-flourish" viewBox="0 0 140 10" fill="none">
+              <path
+                d="M2 5 C50 9, 95 2, 138 6"
+                stroke="#c7ae87"
+                stroke-width="1.2"
+                stroke-linecap="round"
+              />
+            </svg>
+
+            <blockquote class="poem-quote">
+              <p>
+                «Не слепок, не бездушный лик — / В ней есть душа, в ней есть
+                свобода...»
+              </p>
+            </blockquote>
+
+            <p class="body-text">
+              Природа — не механизм, а живой голос: «в ней есть и язык». «Глух и
+              нем» не мир, а взгляд человека, закрытого от него.
+            </p>
+          </div>
+        </div>
+
+        <!-- ==============================================================
+                 СЛАЙД 6. ХУДОЖЕСТВЕННЫЕ СРЕДСТВА (ЧЁТНЫЙ: ФОТО СЛЕВА, ТЕКСТ СПРАВА)
+                 ============================================================== -->
+        <div
+          class="z-layer z-layer--left"
+          data-slide-index="5"
+          data-role="media"
+          data-side="left"
+          data-z="8350"
+        >
+          <div class="sketch-frame-wrapper">
+            <div class="sketch-frame">
+              <div class="sketch-media-box">
+                <img src="./images/storm.jpeg" alt="" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="z-layer z-layer--right"
+          data-slide-index="5"
+          data-role="text"
+          data-side="right"
+          data-z="8900"
+        >
+          <div class="text-card-panel">
+            <span class="slide-num-tag">V · Поэтика и стиль</span>
+            <h2 class="slide-heading">Образы и символы</h2>
+            <svg class="heading-flourish" viewBox="0 0 140 10" fill="none">
+              <path
+                d="M2 6 C45 2, 95 8, 138 4"
+                stroke="#c7ae87"
+                stroke-width="1.2"
+                stroke-linecap="round"
+              />
+            </svg>
+
+            <ul class="literary-list">
+              <li>
+                — <strong>Антитезы:</strong> свет / тьма, день / ночь, тишина /
+                буря.
+              </li>
+              <li>
+                — <strong>Высокая лексика:</strong> «глас», «лазурь», «бездна».
+              </li>
+              <li>
+                — <strong>Символы:</strong> гроза (встреча стихий), море и
+                бездна (бесконечность).
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- ==============================================================
+                 СЛАЙД 7. ГЛАВНАЯ ФИЛОСОФСКАЯ МЫСЛЬ (НЕЧЁТНЫЙ: ТЕКСТ СЛЕВА, ФОТО СПРАВА)
+                 ============================================================== -->
+        <div
+          class="z-layer z-layer--right"
+          data-slide-index="6"
+          data-role="media"
+          data-side="right"
+          data-z="10050"
+        >
+          <div class="sketch-frame-wrapper">
+            <div class="sketch-frame">
+              <div class="sketch-media-box">
+                <img src="./images/firs.jpeg" alt="" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="z-layer z-layer--left"
+          data-slide-index="6"
+          data-role="text"
+          data-side="left"
+          data-z="10600"
+        >
+          <div class="text-card-panel">
+            <span class="slide-num-tag">VI · Поэт-философ</span>
+            <h2 class="slide-heading">Зачем Тютчеву пейзаж?</h2>
+            <svg class="heading-flourish" viewBox="0 0 140 10" fill="none">
+              <path
+                d="M2 5 C50 9, 95 2, 138 6"
+                stroke="#c7ae87"
+                stroke-width="1.2"
+                stroke-linecap="round"
+              />
+            </svg>
+
+            <p class="body-text">
+              Пейзаж здесь — повод поставить вопросы о месте человека в мире,
+              одиночестве и границе жизни и смерти.
+            </p>
+
+            <div class="note-callout">
+              <p>
+                Не просто описание природы, а философское исследование бытия.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==============================================================
+                 СЛАЙД 8. ВЫВОДЫ ГРУППЫ (ЧЁТНЫЙ: ФОТО СЛЕВА, ТЕКСТ СПРАВА)
+                 ============================================================== -->
+        <div
+          class="z-layer z-layer--left"
+          data-slide-index="7"
+          data-role="media"
+          data-side="left"
+          data-z="11750"
+        >
+          <div class="sketch-frame-wrapper">
+            <div class="sketch-frame">
+              <div class="sketch-media-box">
+                <img src="./images/oldpero.jpeg" alt="" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="z-layer z-layer--right"
+          data-slide-index="7"
+          data-role="text"
+          data-side="right"
+          data-z="12300"
+        >
+          <div class="text-card-panel">
+            <span class="slide-num-tag">VII · Выводы группы</span>
+            <h2 class="slide-heading">Актуальность сегодня</h2>
+            <svg class="heading-flourish" viewBox="0 0 140 10" fill="none">
+              <path
+                d="M2 6 C45 2, 95 8, 138 4"
+                stroke="#c7ae87"
+                stroke-width="1.2"
+                stroke-linecap="round"
+              />
+            </svg>
+
+            <p class="body-text">
+              <strong>Вывод:</strong> мост к символизму и вечным вопросам сверх
+              злободневности.
+            </p>
+
+            <div class="note-callout">
+              <p>
+                <span class="accent-label">Наше мнение:</span> в эпоху
+                постоянного шума и соцсетей мысль беречь внутреннее в тишине
+                звучит особенно остро.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==============================================================
+                 СЛАЙД 9. ВОПРОСЫ КЛАССУ (НЕЧЁТНЫЙ: ТЕКСТ СЛЕВА, ФОТО СПРАВА)
+                 ============================================================== -->
+        <div
+          class="z-layer z-layer--right"
+          data-slide-index="8"
+          data-role="media"
+          data-side="right"
+          data-z="13450"
+        >
+          <div class="sketch-frame-wrapper">
+            <div class="sketch-frame">
+              <div class="sketch-media-box">
+                <img src="./images/oldrus.jpeg" alt="" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="z-layer z-layer--left"
+          data-slide-index="8"
+          data-role="text"
+          data-side="left"
+          data-z="14000"
+        >
+          <div class="text-card-panel">
+            <span class="slide-num-tag">VIII · Обсуждение</span>
+            <h2 class="slide-heading">Вопросы классу</h2>
+            <svg class="heading-flourish" viewBox="0 0 140 10" fill="none">
+              <path
+                d="M2 5 C50 9, 95 2, 138 6"
+                stroke="#c7ae87"
+                stroke-width="1.2"
+                stroke-linecap="round"
+              />
+            </svg>
+
+            <ol class="discussion-list">
+              <li class="discussion-item">
+                <span class="discussion-num">1.</span>
+                <p class="discussion-q">
+                  «Мысль изреченная есть ложь» — слова мешают понять чувства или
+                  помогают их оформить?
+                </p>
+              </li>
+              <li class="discussion-item">
+                <span class="discussion-num">2.</span>
+                <p class="discussion-q">
+                  Может ли искусство оставаться «чистым» сегодня или обязано
+                  откликаться на жизнь общества?
+                </p>
+              </li>
+            </ol>
+          </div>
+        </div>
+
+        <!-- ==============================================================
+                 СЛОЙ 10. ФИНАЛ: ИСТОЧНИКИ, ИНСТРУМЕНТЫ И АВТОРЫ
+                 ============================================================== -->
+        <div class="z-layer z-layer--left" data-slide-index="9" data-z="16000">
+          <div class="outro-wrapper">
+            <div class="outro-meta">
+              <div class="outro-block">
+                <p class="outro-label">Источники</p>
+                <ul class="outro-sources">
+                  <li>https://polka.academy/materials/929</li>
+                  <li>https://rvb.ru/19vek/tyutchev</li>
+                  <li>https://www.textologia.ru/literature</li>
+                </ul>
+              </div>
+
+              <div class="outro-block">
+                <p class="outro-label">Инструменты подготовки</p>
+                <div class="outro-tools">
+                  <span class="tool-pill">
+                    <span class="icon-slot" data-icon="github"
+                      ><img src="./imgs/github.png" alt=""></span
+                    >
+                    GitHub
+                  </span>
+                  <span class="tool-pill">
+                    <span class="icon-slot" data-icon="pinterest"
+                      ><!-- иконка --></span
+                    >
+                    Pinterest
+                  </span>
+                  <span class="tool-pill">
+                    <span class="icon-slot" data-icon="pinterest"
+                      ><img src="./imgs/vscode.png" alt=""></span
+                    >
+                    VScode
+                  </span>
+                  <span class="tool-pill">
+                    <span class="icon-slot" data-icon="pinterest"
+                      ><!-- иконка --></span
+                    >
+                    Google Fonts
+                  </span>
+                  <span class="tool-pill">
+                    <span class="icon-slot" data-icon="pinterest"
+                      ><!-- иконка --></span
+                    >
+                    GSAP
+                  </span>
+                  <span class="tool-pill">
+                    <span class="icon-slot" data-icon="gemini"
+                      ><!-- иконка --></span
+                    >
+                    Gemini
+                  </span>
+                  <span class="tool-pill">
+                    <span class="icon-slot" data-icon="copilot"
+                      ><!-- иконка --></span
+                    >
+                    Claude
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div class="autor-p">
+              <p>Mahdi</p>
+              <p>Aidai</p>
+              <p>Bilal</p>
+              <p>Kani</p>
+              <p>Akmaral</p>
+              <p>Damir</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- ======================================================================
+         ЕЛЕ ЗАМЕТНЫЙ ИНДИКАТОР ПРОГРЕССА ВНИЗУ ЭКРАНА (01 / 09)
+         ====================================================================== -->
+    <div class="progress-hud" aria-live="polite">
+      <span class="progress-counter" id="progressCounter">01 / 09</span>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+
+    <script>
+      /* ======================================================================
+           ЧАСТЬ 1. ФОНОВАЯ АНИМАЦИЯ «ЖИВОЙ КАРАНДАШ» (HTML5 CANVAS)
+           Создаёт тонкую медленно дрейфующую графитовую штриховку
+           на очень низкой прозрачности (0.035 - 0.105), не мешая чтению.
+           ====================================================================== */
+      (function initLivingPencilCanvas() {
+        const canvas = document.getElementById("pencil-canvas");
+        const ctx = canvas.getContext("2d");
+        let width = 0;
+        let height = 0;
+        let strokes = [];
+
+        function resize() {
+          width = canvas.width = window.innerWidth;
+          height = canvas.height = window.innerHeight;
+          createStrokes();
+        }
+
+        function createStrokes() {
+          strokes = [];
+          const count = Math.min(34, Math.floor((width * height) / 48000));
+          for (let i = 0; i < count; i++) {
+            strokes.push({
+              x: Math.random() * width,
+              y: Math.random() * height,
+              length: 35 + Math.random() * 95,
+              angle: -0.65 + (Math.random() - 0.5) * 0.25,
+              vx: (Math.random() - 0.5) * 0.14,
+              vy: -0.05 - Math.random() * 0.12,
+              phase: Math.random() * Math.PI * 2,
+              speed: 0.006 + Math.random() * 0.008,
+              isGold: Math.random() > 0.65,
+            });
+          }
+        }
+
+        function render() {
+          ctx.clearRect(0, 0, width, height);
+
+          for (let i = 0; i < strokes.length; i++) {
+            const s = strokes[i];
+            s.x += s.vx;
+            s.y += s.vy;
+            s.phase += s.speed;
+
+            if (s.y < -120) s.y = height + 120;
+            if (s.x < -120) s.x = width + 120;
+            if (s.x > width + 120) s.x = -120;
+
+            const alpha = 0.035 + (Math.sin(s.phase) + 1) * 0.5 * 0.07;
+
+            ctx.save();
+            ctx.translate(s.x, s.y);
+            ctx.rotate(s.angle);
+            ctx.beginPath();
+            ctx.moveTo(-s.length / 2, 0);
+            ctx.quadraticCurveTo(0, Math.sin(s.phase) * 3, s.length / 2, 0);
+            ctx.strokeStyle = s.isGold
+              ? `rgba(199, 174, 135, ${alpha.toFixed(3)})`
+              : `rgba(237, 232, 222, ${(alpha * 0.85).toFixed(3)})`;
+            ctx.lineWidth = 0.75;
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          requestAnimationFrame(render);
+        }
+
+        window.addEventListener("resize", resize);
+        window.addEventListener("load", () => {
+          resize();
+          render();
+        });
+      })();
+
+      /* ======================================================================
+           ЧАСТЬ 2. СВОБОДНЫЙ 3D-ТУННЕЛЬ ПО ОСИ Z (БЕЗ АВТО-ПЕРЕКЛЮЧЕНИЯ)
+           - Фото и текст расположены как два отдельных 3D-слоя на разной глубине
+             (дистанция 550px друг от друга: фото впереди, текст глубже).
+           - Управление: свободный ручной скролл с вязкой инерцией и очень
+             деликатным мягким доводчиком к ближайшей точке чтения.
+           ====================================================================== */
+      (function initFree3DTunnel() {
+        const cameraRig = document.getElementById("cameraRig");
+        const layerEls = Array.from(document.querySelectorAll(".z-layer"));
+        const progressCounter = document.getElementById("progressCounter");
+        const progressFill = document.getElementById("progressFill");
+
+        // Собираем метаданные по всем 17 слоям (1 титульный + 8 пар фото/текст)
+        const layers = layerEls.map((el) => ({
+          el,
+          slideIndex: parseInt(el.dataset.slideIndex, 10),
+          role: el.dataset.role, // 'title' | 'media' | 'text'
+          side: el.dataset.side, // 'center' | 'left' | 'right'
+          zDepth: parseFloat(el.dataset.z),
+        }));
+
+        // Все Z-координаты для деликатного магнитного доводчика
+        const snapPoints = layers.map((l) => l.zDepth);
+        const MIN_Z = 0;
+        const MAX_Z = snapPoints[snapPoints.length - 1]; // 14000px
+
+        // Состояние камеры в реальном времени
+        let targetZ = 0; // Куда пользователь прокрутил колёсиком
+        let currentZ = 0; // Текущая сглаженная координата камеры (вязкая инерция)
+        let lastScrollTime = 0;
+        let touchStartY = 0;
+        let touchStartX = 0;
+
+        /**
+         * Вычисляет горизонтальное смещение в пикселях для левой и правой колонок,
+         * чтобы фото на переднем плане и текст на заднем плане не перекрывали друг друга.
+         */
+        function getHorizontalOffsetPx(side) {
+          const vw = window.innerWidth;
+          if (vw <= 900) return 0; // На узких экранах выстраиваем по центру
+          const spread = Math.min(vw * 0.245, 385);
+          if (side === "left") return -spread;
+          if (side === "right") return spread;
+          return 0;
+        }
+
+        /**
+         * Находит ближайшую точку чтения (фото или текст) к текущей позиции камеры
+         */
+        function findNearestSnapPoint(z) {
+          let nearest = snapPoints[0];
+          let minDist = Math.abs(z - nearest);
+          for (let i = 1; i < snapPoints.length; i++) {
+            const d = Math.abs(z - snapPoints[i]);
+            if (d < minDist) {
+              minDist = d;
+              nearest = snapPoints[i];
+            }
+          }
+          return { point: nearest, distance: minDist };
+        }
+
+        /**
+         * Главный цикл отрисовки 3D-пространства с вязкой инерцией и светотенью
+         */
+        function animateLoop() {
+          const now = performance.now();
+          const timeSinceScroll = now - lastScrollTime;
+
+          // Деликатный мягкий доводчик: включается только спустя 320мс после остановки
+          // скролла и только если камера находится в пределах 190px от точки чтения.
+          // Он не перелистывает слайды сам, а лишь слегка стабилизирует кадр.
+          if (timeSinceScroll > 320) {
+            const { point, distance } = findNearestSnapPoint(targetZ);
+            if (distance > 0.5 && distance < 190) {
+              targetZ += (point - targetZ) * 0.028;
+            }
+          }
+
+          // Вязкая кинематографическая инерция камеры
+          const diff = targetZ - currentZ;
+          currentZ += diff * 0.052;
+
+          // Лёгкое живое «дыхание» камеры при движении сквозь туннель
+          const velocity = diff * 0.052;
+          const subtleRoll = gsap.utils.clamp(-1.1, 1.1, velocity * 0.012);
+          const subtleY = Math.sin(currentZ * 0.0014) * 10;
+          cameraRig.style.transform = `translate3d(0px, ${subtleY.toFixed(2)}px, 0px) rotateZ(${subtleRoll.toFixed(3)}deg)`;
+
+          // Определяем текущий активный номер слайда (01 .. 09) для индикатора внизу
+          let activeSlideIdx = 0;
+          let closestLayerDist = Infinity;
+
+          for (let i = 0; i < layers.length; i++) {
+            const layer = layers[i];
+
+            // relZ = 0: слой прямо перед глазами зрителя (в идеальном фокусе)
+            // relZ < 0: слой ещё впереди в темноте туннеля
+            // relZ > 0: слой прошёл мимо камеры и уходит за спину
+            const relZ = currentZ - layer.zDepth;
+
+            // Обновляем ближайший слайд для HUD-индикатора
+            const distToFocus = Math.abs(relZ);
+            if (distToFocus < closestLayerDist) {
+              closestLayerDist = distToFocus;
+              activeSlideIdx = layer.slideIndex;
+            }
+
+            // Диапазоны видимости:
+            // Слой полностью скрыт во тьме дальше 1050px впереди и дальше 460px позади
+            const FAR_DARK_LIMIT = -1050;
+            const BEHIND_LIMIT = 460;
+
+            if (relZ < FAR_DARK_LIMIT || relZ > BEHIND_LIMIT) {
+              layer.el.style.visibility = "hidden";
+              layer.el.style.opacity = "0";
+              layer.el.classList.remove("is-readable");
+              continue;
+            }
+
+            let opacity = 0;
+            let brightness = 1;
+            let blur = 0;
+
+            if (relZ <= 0) {
+              // Слой выплывает из кромешной тьмы на свет (relZ от -1050 до 0)
+              // t = 0 в глубокой темноте -> t = 1 в точке чтения
+              const t = 1 - Math.abs(relZ) / Math.abs(FAR_DARK_LIMIT);
+              opacity = Math.pow(t, 2.3);
+              brightness = 0.08 + 0.92 * Math.pow(t, 1.7);
+              blur = Math.pow(1 - t, 1.8) * 15;
+            } else {
+              // Слой приближается к камере и мягко тает, уходя за спину (relZ от 0 до 460)
+              const t = 1 - relZ / BEHIND_LIMIT;
+              opacity = Math.pow(t, 1.5);
+              brightness = 0.25 + 0.75 * t;
+              blur = (1 - t) * 14;
+            }
+
+            const offsetX = getHorizontalOffsetPx(layer.side);
+
+            layer.el.style.visibility = "visible";
+            layer.el.style.opacity = opacity.toFixed(3);
+            layer.el.style.filter = `brightness(${brightness.toFixed(2)}) blur(${blur.toFixed(1)}px)`;
+            layer.el.style.transform = `translate3d(calc(-50% + ${offsetX.toFixed(1)}px), -50%, ${relZ.toFixed(1)}px)`;
+
+            if (Math.abs(relZ) < 180) {
+              layer.el.classList.add("is-readable");
+            } else {
+              layer.el.classList.remove("is-readable");
+            }
+          }
+
+          // Плавное обновление индикатора прогресса внизу экрана
+          const formattedNum = String(activeSlideIdx + 1).padStart(2, "0");
+          progressCounter.textContent = `${formattedNum} / 09`;
+          const totalProgress = Math.max(0.05, Math.min(1, currentZ / MAX_Z));
+          progressFill.style.width = `${(11.11 + totalProgress * 88.89).toFixed(2)}%`;
+
+          requestAnimationFrame(animateLoop);
+        }
+
+        /* ------------------------------------------------------------------
+               СВОБОДНЫЙ РУЧНОЙ СКРОЛЛ КОЛЁСИКОМ МЫШИ (БЕЗ АВТО-ПЕРЕКЛЮЧЕНИЯ)
+               ------------------------------------------------------------------ */
+        window.addEventListener(
+          "wheel",
+          (e) => {
+            e.preventDefault();
+            lastScrollTime = performance.now();
+
+            // Коэффициент чувствительности: плавное и точное управление глубиной
+            const scrollStep = e.deltaY * 1.18;
+            targetZ = Math.max(MIN_Z, Math.min(MAX_Z, targetZ + scrollStep));
+          },
+          { passive: false },
+        );
+
+        /* ------------------------------------------------------------------
+               УПРАВЛЕНИЕ С КЛАВИАТУРЫ (ПЛАВНОЕ ПРОДВИЖЕНИЕ К СЛЕДУЮЩЕМУ СЛОЮ)
+               ------------------------------------------------------------------ */
+        window.addEventListener("keydown", (e) => {
+          if (
+            e.key === "ArrowDown" ||
+            e.key === "ArrowRight" ||
+            e.code === "Space"
+          ) {
+            e.preventDefault();
+            lastScrollTime = performance.now();
+            // Находим следующую точку фокуса (фото или текст) впереди
+            const nextPoint = snapPoints.find((p) => p > targetZ + 60);
+            if (nextPoint !== undefined) {
+              targetZ = nextPoint;
+            }
+          } else if (e.key === "ArrowUp" || e.key === "ArrowLeft") {
+            e.preventDefault();
+            lastScrollTime = performance.now();
+            // Находим предыдущую точку фокуса позади
+            const prevPoints = snapPoints.filter((p) => p < targetZ - 60);
+            if (prevPoints.length > 0) {
+              targetZ = prevPoints[prevPoints.length - 1];
+            }
+          } else if (e.key === "Home") {
+            e.preventDefault();
+            lastScrollTime = performance.now();
+            targetZ = MIN_Z;
+          } else if (e.key === "End") {
+            e.preventDefault();
+            lastScrollTime = performance.now();
+            targetZ = MAX_Z;
+          }
+        });
+
+        /* ------------------------------------------------------------------
+               ПОДДЕРЖКА СЕНСОРНЫХ ЖЕСТОВ (ПЛАВНОЕ ПЕРЕТАСКИВАНИЕ ПО ОСИ Z)
+               ------------------------------------------------------------------ */
+        window.addEventListener(
+          "touchstart",
+          (e) => {
+            touchStartY = e.touches[0].clientY;
+            touchStartX = e.touches[0].clientX;
+          },
+          { passive: true },
+        );
+
+        window.addEventListener(
+          "touchmove",
+          (e) => {
+            const currentY = e.touches[0].clientY;
+            const currentX = e.touches[0].clientX;
+            const deltaY = touchStartY - currentY;
+            const deltaX = touchStartX - currentX;
+
+            touchStartY = currentY;
+            touchStartX = currentX;
+            lastScrollTime = performance.now();
+
+            const gestureDelta =
+              Math.abs(deltaY) >= Math.abs(deltaX) ? deltaY : deltaX;
+            targetZ = Math.max(
+              MIN_Z,
+              Math.min(MAX_Z, targetZ + gestureDelta * 2.4),
+            );
+          },
+          { passive: true },
+        );
+
+        // Запуск цикла отрисовки при загрузке окна
+        window.addEventListener("load", () => {
+          requestAnimationFrame(animateLoop);
+        });
+      })();
+    </script>
+  </body>
+</html>
